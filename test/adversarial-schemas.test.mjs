@@ -36,10 +36,10 @@ describe('испытательные схемы /test/*', () => {
         const res = await call(app, tok, '@schemas')
         assert.equal(res.statusCode, 200)
         const list = res.json().list
-        for (const p of ['/test/validation', '/test/sections', '/test/actions', '/test/edge'])
+        for (const p of ['/test/validation', '/test/sections', '/test/actions', '/test/edge', '/test/dependent'])
             assert.ok(list.includes(p), `no ${p}`)
 
-        for (const p of ['/test/validation', '/test/sections', '/test/actions', '/test/edge']) {
+        for (const p of ['/test/validation', '/test/sections', '/test/actions', '/test/edge', '/test/dependent']) {
             const file = await app.inject({ method: 'GET', url: `/schema//${p.slice(1)}.json` })
             assert.equal(file.statusCode, 200, p)
             assert.equal(JSON.parse(file.body)['$schema'], 'http://json-schema.org/schema#')

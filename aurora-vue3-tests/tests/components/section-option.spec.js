@@ -162,6 +162,20 @@ describe('components/SectionOption', () => {
         expect(readOnly.emitted('value-update')).toBeUndefined()
     })
 
+    test('updated: после снятия ошибки отправляет значение с force', async () => {
+        const wrapper = mountOption({
+            schema: { type: 'number', minimum: 5 },
+            values: { value: 1 },
+        })
+        expect(wrapper.vm.error).toBe('minimum is 5')
+
+        await wrapper.setProps({ values: { value: 10 } })
+        expect(wrapper.vm.error).toBeUndefined()
+
+        const forced = wrapper.emitted('value-update').filter(([event]) => event.force === true)
+        expect(forced).toEqual([[{ value: 10, valid: true, force: true }]])
+    })
+
     test('cueProcess: кэширует ответ для того же поля и зависимостей', async () => {
         const cue = vi.fn(() => Promise.resolve({ data: { enum: ['a'] } }))
         const store = makeStore(cue)

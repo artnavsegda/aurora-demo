@@ -3,7 +3,8 @@
     "/test/validation",
     "/test/sections",
     "/test/actions",
-    "/test/edge"
+    "/test/edge",
+    "/test/dependent"
   ],
   "hidden": [],
   "data": {
@@ -32,6 +33,14 @@
         "ref-local": "L42",
         "readonly": "fixed",
         "default-mismatch": "y"
+      },
+      "status": null,
+      "records": {}
+    },
+    "/test/dependent": {
+      "get": {
+        "country": "RU",
+        "channels": "1,2,3"
       },
       "status": null,
       "records": {}

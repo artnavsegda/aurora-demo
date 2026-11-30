@@ -19,6 +19,8 @@
   blob и действие без схемы.
 - `/test/edge` — странные имена полей, `default`/`hidden`, условие через
   `/defaults`, pair-массив.
+- `/test/dependent` — зависимая валидация: `channels` проверяется по
+  `country`; после снятия ошибки значение досылается на устройство.
 
 Данные лежат в `fixtures/test-schemas.json`; файлы схем — в `test-schemas/`.
 

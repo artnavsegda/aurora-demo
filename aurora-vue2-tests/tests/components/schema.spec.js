@@ -274,5 +274,14 @@ describe('components/Schema', () => {
             _value: 'new',
         })
         expect(store.state.changes['/test/rec1']).toBe(true)
+
+        sch.set.mockClear()
+        wrapper.vm.updateValue({ value: 'new', valid: true, force: true }, 'state')
+        expect(sch.set).toHaveBeenCalledWith({
+            _title: 'one',
+            _section: 'rec1',
+            _option: 'state',
+            _value: 'new',
+        })
     })
 })

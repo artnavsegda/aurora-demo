@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "title": "Dependent validation",
+  "description": "Поле channels проверяется по-разному в зависимости от country",
+  "type": "object",
+  "properties": {
+    "country": {
+      "type": "string",
+      "title": "Country",
+      "enum": ["RU", "US"]
+    },
+    "channels": {
+      "type": "string",
+      "title": "Channels",
+      "description": "Comma-separated channels; US allows only one channel",
+      "pattern": "^[0-9,]+$",
+      "patternDescription": "digits separated by commas",
+      "patternExample": ["1,2,3"],
+      "modificator": [
+        {
+          "if": [{"country": "US"}],
+          "then": {
+            "pattern": "^[0-9]+$",
+            "patternDescription": "US: only one channel"
+          }
+        }
+      ]
+    }
+  },
+  "acquire": {
+    "exec": "handler",
+    "args": ["get", "test/dependent"]
+  },
+  "set": {
+    "exec": "handler",
+    "args": ["set", "test/dependent"]
+  }
+}
