@@ -103,6 +103,7 @@
       "checkConnection": {
         "timeout": 360,
         "delay": 10,
+        "waitForDisconnect": true,
         "text": "Resetting to default settings. Please wait."
       },
       "schema": {

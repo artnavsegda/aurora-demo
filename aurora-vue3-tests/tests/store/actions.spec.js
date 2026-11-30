@@ -61,6 +61,86 @@ describe('store/actions', () => {
             expect(store.state.blocker.loader).toBe(true)
         })
 
+        describe('awaitProcessComplete', () => {
+            beforeEach(() => vi.useFakeTimers())
+            afterEach(() => vi.useRealTimers())
+
+            function pollStore(results) {
+                const store = makeStore()
+                const queue = [...results]
+                store.dispatch.mockImplementation((name) => {
+                    if (name !== 'ajaxPostExec')
+                        return Promise.resolve({})
+                    const next = queue.shift()
+                    if (next === 'ok')
+                        return Promise.resolve({ data: {} })
+                    if (next === 'session')
+                        return Promise.reject({ response: { status: 401 }, config: { url: '/script/dashboard' } })
+                    return Promise.reject({ response: { status: 503 }, config: { url: '/script/dashboard' } })
+                })
+                return store
+            }
+
+            const advance = (ms) => vi.advanceTimersByTimeAsync(ms)
+
+            test('waitForDisconnect: первый успех не закрывает окно, ждёт потерю и возврат', async () => {
+                const store = pollStore(['ok', 'fail', 'ok'])
+                let done = false
+                const promise = actions.awaitProcessComplete(store, {
+                    timeout: 360, delay: 0, waitForDisconnect: true,
+                }).then(() => { done = true })
+
+                await advance(1000)
+                expect(done).toBe(false)
+
+                await advance(10000)
+                expect(done).toBe(false)
+
+                await advance(10000)
+                await promise
+                expect(done).toBe(true)
+                expect(store.state.blocker.active).toBe(false)
+                expect(store.dispatch).not.toHaveBeenCalledWith('blockerDeviceUnreachable')
+            })
+
+            test('без waitForDisconnect окно закрывается по первому успеху', async () => {
+                const store = pollStore(['ok'])
+                const promise = actions.awaitProcessComplete(store, { timeout: 360, delay: 0 })
+
+                await advance(1000)
+                await promise
+                expect(store.state.blocker.active).toBe(false)
+            })
+
+            test('после timeout показывает device unreachable и продолжает опрос', async () => {
+                const store = pollStore(['fail', 'fail', 'ok'])
+                const promise = actions.awaitProcessComplete(store, {
+                    timeout: 0, delay: 0, waitForDisconnect: true,
+                })
+
+                await advance(1000)
+                await advance(10000)
+                expect(store.dispatch).toHaveBeenCalledWith('blockerDeviceUnreachable')
+
+                await advance(10000)
+                await promise
+                expect(store.state.blocker.active).toBe(false)
+            })
+
+            test('ошибка сессии останавливает опрос', async () => {
+                const store = pollStore(['session'])
+                actions.awaitProcessComplete(store, {
+                    timeout: 360, delay: 0, waitForDisconnect: true,
+                })
+
+                await advance(1000)
+                await advance(10000)
+
+                const polls = store.dispatch.mock.calls.filter(([name]) => name === 'ajaxPostExec')
+                expect(polls).toHaveLength(1)
+            })
+        })
+
         test('pushInform / showInformer / showLog', () => {
             const store = makeStore()
             actions.pushInform(store, { text: 'x' })

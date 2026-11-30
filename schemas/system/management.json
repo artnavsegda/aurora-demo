@@ -117,6 +117,7 @@
       "checkConnection": {
         "timeout": 360,
         "delay": 10,
+        "waitForDisconnect": true,
         "text": "The device is rebooting. Please wait"
       }
     },
@@ -129,6 +130,7 @@
       "checkConnection": {
         "timeout": 360,
         "delay": 10,
+        "waitForDisconnect": true,
         "text": "Firmware is upgrading. Please wait"
       },
       "schema": {
