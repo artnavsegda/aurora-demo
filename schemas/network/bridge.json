@@ -31,7 +31,6 @@
         },
         "macaddr": {
           "$ref": "/defaults#/definitions/macaddr",
-          "default": "auto",
           "noExport": true
         },
         "tx-queue-len": {

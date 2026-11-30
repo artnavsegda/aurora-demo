@@ -154,12 +154,8 @@ describe('схемы: бизнес-правила на реальных данн
         }
 
         expect([...new Set(problems)].sort()).toEqual([
-            '/ip/nhrp#/patternProperties/.*/properties/map/items: patternExample "10.0.1.101@133.94.75.36.14" rejected',
-            '/network/qos/queue#/patternProperties/.*/properties/red-bandwidth: minimum/maximum on type string',
-            '/service/dhcp/server#/patternProperties/.*/properties/option/items: patternExample "bootfile=image.bin" rejected',
             '/service/openvpn-server#/properties/push/items: patternExample "route-gateway=192.168.1.1" rejected',
-            '/tunnel/l2tp-v3#/patternProperties/.*/properties/udp-dport: minimum/maximum on type string',
-            '/tunnel/l2tp-v3#/patternProperties/.*/properties/udp-sport: minimum/maximum on type string',
+            '/tools#/actions/sniffer/schema/properties/mac: patternExample "BE:AF:CO:OF:FE:E0" rejected',
         ])
     })
 
@@ -209,9 +205,7 @@ describe('схемы: бизнес-правила на реальных данн
                 }
             }
         }
-        expect(problems).toEqual([
-            '/tunnel/wireguard/interface: section schema but flat fixture data',
-        ])
+        expect(problems).toEqual([])
     })
 
     test('SectionOption монтируется для каждого поля реальных схем', async () => {

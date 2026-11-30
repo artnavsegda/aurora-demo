@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import { login, open } from './helpers.mjs'
 
-test('Vue 2: Apply ждёт сохранения исправленного поля', async ({ page }) => {
+test('Vue 2: Apply ждёт сохранения исправленного поля', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'vue2', 'поведение pendingSets есть только в Vue 2')
     const bodies = []
     page.on('request', (r) => {
         if (!r.url().includes('/script/wrapper'))

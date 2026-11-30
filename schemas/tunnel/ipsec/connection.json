@@ -19,10 +19,6 @@
     ".*": {
       "type": "object",
       "title": "Tunnel entity",
-      "required": [
-        "psk",
-        "cert"
-      ],
       "properties": {
         "disabled": {
           "$ref": "/defaults#/definitions/disabled"

@@ -14,9 +14,6 @@
     ".*": {
       "type": "object",
       "title": "Bridge",
-      "required": [
-        "name"
-      ],
       "properties": {
         "bridge": {
           "readOnly": true

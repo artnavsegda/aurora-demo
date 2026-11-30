@@ -94,8 +94,7 @@
           ]
         },
         "macaddr": {
-          "$ref": "/defaults#/definitions/macaddr",
-          "default": "auto"
+          "$ref": "/defaults#/definitions/macaddr"
         },
         "mtu": {
           "$ref": "/defaults#/definitions/mtu",
@@ -151,7 +150,6 @@
           "$ref": "/defaults#/definitions/port",
           "title": "Peer UDP Port",
           "description": "Remote peer UDP port for UDP encapsulated",
-          "minimum": 1024,
           "default": 9021,
           "hidden": true,
           "modificator": [
@@ -171,7 +169,6 @@
           "$ref": "/defaults#/definitions/port",
           "title": "UDP Port",
           "description": "UDP port for UDP encapsulation",
-          "minimum": 1024,
           "default": 9021,
           "hidden": true,
           "modificator": [

@@ -211,12 +211,8 @@ describe('схемы: бизнес-правила на реальных данн
         }
 
         expect([...new Set(problems)].sort()).toEqual([
-            '/ip/nhrp#/patternProperties/.*/properties/map/items: patternExample "10.0.1.101@133.94.75.36.14" rejected',
-            '/service/dhcp/server#/patternProperties/.*/properties/option/items: patternExample "bootfile=image.bin" rejected',
             '/service/openvpn-server#/properties/push/items: patternExample "route-gateway=192.168.1.1" rejected',
             '/tools#/actions/sniffer/schema/properties/mac: patternExample "BE:AF:CO:OF:FE:E0" rejected',
-            '/tunnel/l2tp-v3#/patternProperties/.*/properties/udp-dport: minimum/maximum on type string',
-            '/tunnel/l2tp-v3#/patternProperties/.*/properties/udp-sport: minimum/maximum on type string',
         ])
     })
 
@@ -309,12 +305,7 @@ describe('схемы: бизнес-правила на реальных данн
                 }
             }
         }
-        expect([...new Set(problems)].sort()).toEqual([
-            '/service/openvpn-server/ca: required but missing',
-            '/service/openvpn-server/cert: required but missing',
-            '/service/openvpn-server/pool: required but missing',
-            '/service/openvpn-server/tunnel-ip: required but missing',
-        ])
+        expect([...new Set(problems)].sort()).toEqual([])
     })
 
     test('SectionOption монтируется для каждого поля реальных схем (Vue 2)', () => {

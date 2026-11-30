@@ -333,7 +333,7 @@
             "patternDescription": "Key and value separated by the '=' symbol",
             "patternExample": [
               "tftp-server=192.168.1.100",
-              "bootfile=image.bin",
+              "bootfile-name=image.bin",
               "classless-static-route=192.168.1.0/24@1.2.3.4"
             ],
             "enum": [

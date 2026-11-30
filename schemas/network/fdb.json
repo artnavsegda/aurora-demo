@@ -23,7 +23,7 @@
       "title": "fdb entity",
       "properties": {
         "mac": {
-          "$ref": "/defaults#/definitions/mac",
+          "$ref": "/defaults#/definitions/macaddr",
           "title": "MAC",
           "description": "MAC address of networked device"
         },

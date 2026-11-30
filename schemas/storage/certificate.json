@@ -123,7 +123,7 @@
           "type": "array",
           "readOnly": true,
           "items": {
-            "enum": []
+            "type": "string"
           },
           "description": "The issuer name"
         },
@@ -131,7 +131,7 @@
           "type": "array",
           "readOnly": true,
           "items": {
-            "enum": []
+            "type": "string"
           },
           "description": "The subject name"
         },
@@ -152,7 +152,7 @@
               ],
               "then": {
                 "items": {
-                  "enum": []
+                  "type": "string"
                 }
               }
             }

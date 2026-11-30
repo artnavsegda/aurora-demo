@@ -77,7 +77,7 @@
             ]
           },
           "message": {
-            "type": "text",
+            "type": "string",
             "description": "SMS message text"
           },
           "modem": {

@@ -61,8 +61,7 @@
           "maximum": 65535
         },
         "macaddr": {
-          "$ref": "/defaults#/definitions/macaddr",
-          "default": "auto"
+          "$ref": "/defaults#/definitions/macaddr"
         },
         "mtu": {
           "$ref": "/defaults#/definitions/mtu",

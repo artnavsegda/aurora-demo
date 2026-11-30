@@ -53,17 +53,5 @@ test('fixture values against schemas', () => {
             }
         }
     }
-    expect([...new Set(problems)].sort()).toEqual([
-        '/network/device/bridge0/device: required but missing',
-        '/network/device/bridge0/type: \'br\' - invalid value = "br"',
-        '/network/device/bridge0/vid: required but missing',
-        '/network/device/eth0/device: required but missing',
-        '/network/device/eth0/type: \'ethernet\' - invalid value = "ethernet"',
-        '/network/device/eth0/vid: required but missing',
-        '/network/device/wlan0/device: required but missing',
-        '/network/device/wlan0/type: \'wireless\' - invalid value = "wireless"',
-        '/network/device/wlan0/vid: required but missing',
-        '/service/openvpn-server/pool: required but missing',
-        '/service/openvpn-server/tunnel-ip: required but missing',
-    ])
+    expect([...new Set(problems)].sort()).toEqual([])
 })

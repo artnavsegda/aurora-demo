@@ -129,11 +129,7 @@ describe('check-schemas: разбор схем', () => {
             .map((i) => `${i.docPath}${i.location}  ${i.message}`)
             .sort()
 
-        const known = [
-            '/mobile/sms#/actions/send-sms/schema/properties/message  unknown type "text"',
-            '/network/bridge-vlan#/patternProperties/.*  required field "name" is not in properties',
-            '/network/fdb#/patternProperties/.*/properties/mac  $ref: unknown pointer /definitions/mac in /defaults',
-        ].sort()
+        const known = [].sort()
 
         assert.deepEqual(errors, known)
         assert.ok(result.docs.size >= 70)

@@ -288,7 +288,6 @@
           "maximum": 4294967295,
           "title": "Set mark",
           "description": "Packet mark value for QoS/routing",
-          "required": true,
           "hidden": true,
           "modificator": [
             {
@@ -332,7 +331,6 @@
           "title": "DSCP Class",
           "description": "Set DSCP value for traffic prioritization",
           "hidden": true,
-          "required": true,
           "modificator": [
             {
               "if": [
@@ -353,7 +351,6 @@
           ],
           "title": "MSS value",
           "description": "TCP MSS clamping for path MTU discovery",
-          "required": true,
           "strictEnum": false,
           "hidden": true,
           "modificator": [
@@ -371,7 +368,6 @@
         },
         "set-ttl": {
           "type": "string",
-          "required": true,
           "hidden": true,
           "title": "Set TTL",
           "description": "Change packet time-to-live value",

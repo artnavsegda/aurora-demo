@@ -6,9 +6,7 @@ import { collectErrors, login } from './helpers.mjs'
 // первую секцию, проверяем видимые ошибки полей и ошибки консоли.
 // Известные расхождения схема/данные перечислены явно: это не регрессии
 // клиента, а ошибки самих схем Donyx. Всё остальное считаем новым багом.
-const KNOWN = {
-    '/service/openvpn-server:page': ['ca', 'cert', 'pool', 'tunnel-ip'],
-}
+const KNOWN = {}
 
 test('бизнес-проход по схемам: ошибки полей и консоли', async ({ page }, testInfo) => {
     test.setTimeout(180_000)

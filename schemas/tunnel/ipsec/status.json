@@ -115,12 +115,14 @@
         },
         "local-ts": {
           "type": "array",
+          "items": {"type": "string"},
           "title": "Local TS",
           "description": "Local traffic selector subnet",
           "readOnly": true
         },
         "remote-ts": {
           "type": "array",
+          "items": {"type": "string"},
           "title": "Remote TS",
           "description": "Remote traffic selector subnet",
           "readOnly": true
