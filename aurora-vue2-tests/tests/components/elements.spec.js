@@ -88,6 +88,49 @@ describe('components/elements', () => {
             expect(wrapper.emitted().input[1]).toEqual(['x'])
         })
 
+        test('без enableInvert значение с ! не нормализуется', () => {
+            const wrapper = shallowMount(TextElement, {
+                propsData: {
+                    schema: { type: 'string' },
+                    values: { name: '!11000' },
+                    property_name: 'name',
+                },
+            })
+            expect(wrapper.vm.inverted).toBe(false)
+            expect(wrapper.vm.value).toBe('!11000')
+            expect(wrapper.find('.inverter').exists()).toBe(false)
+
+            wrapper.vm.setValue('!11000')
+            expect(wrapper.emitted().input[0]).toEqual(['!11000'])
+
+            wrapper.vm.invert()
+            expect(wrapper.vm.inverted).toBe(false)
+        })
+
+        test('watch model: без enableInvert не снимает !, с enableInvert снимает', async () => {
+            const plain = shallowMount(TextElement, {
+                propsData: {
+                    schema: { type: 'string' },
+                    values: { name: '11000' },
+                    property_name: 'name',
+                },
+            })
+            await plain.setProps({ values: { name: '!11000' } })
+            expect(plain.vm.inverted).toBe(false)
+            expect(plain.vm.value).toBe('!11000')
+
+            const inverted = shallowMount(TextElement, {
+                propsData: {
+                    schema: { type: 'string', enableInvert: true },
+                    values: { name: '11000' },
+                    property_name: 'name',
+                },
+            })
+            await inverted.setProps({ values: { name: '!11000' } })
+            expect(inverted.vm.inverted).toBe(true)
+            expect(inverted.vm.value).toBe('11000')
+        })
+
         test('placeholder и dynamicID', () => {
             const wrapper = shallowMount(TextElement, {
                 propsData: {
