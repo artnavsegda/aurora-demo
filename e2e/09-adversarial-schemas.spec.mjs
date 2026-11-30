@@ -70,6 +70,45 @@ test('испытательная схема validation: типы, границы
     expect(errors).toEqual([])
 })
 
+test('испытательная схема validation: ! без enableInvert остаётся литералом', async ({ page }) => {
+    const errors = collectErrors(page)
+    await loginAndWait(page, 'adv-invert', 'test/validation')
+
+    const port = page.locator('.schema-element.port input')
+    await expect(port).toHaveValue('11000')
+    expect(await page.locator('.schema-element.port .inverter').count()).toBe(0)
+
+    const sets = []
+    page.on('request', (r) => {
+        if (!r.url().includes('@set,/test/validation'))
+            return
+        try { sets.push(JSON.parse(r.postData() || '{}')) } catch (e) {}
+    })
+
+    await port.fill('!11000')
+    await port.press('Tab')
+    await page.waitForTimeout(900)
+    await expect(port).toHaveValue('!11000')
+
+    // повторный ввод не должен превращать значение в !!11000
+    await port.fill('!11000')
+    await port.press('Tab')
+    await page.waitForTimeout(900)
+    await expect(port).toHaveValue('!11000')
+
+    const portSets = sets.filter((s) => s.data && s.data._option === 'port')
+    expect(portSets.length).toBeGreaterThanOrEqual(1)
+    expect(portSets.every((s) => s.data._value === '!11000')).toBe(true)
+    expect(portSets.some((s) => String(s.data._value).includes('!!'))).toBe(false)
+
+    // поле с enableInvert сохраняет кнопку инверсии
+    const invertable = page.locator('.schema-element.invertable')
+    await expect(invertable.locator('.inverter')).toHaveCount(1)
+    await expect(invertable.locator('input')).toHaveValue('123')
+
+    expect(errors).toEqual([])
+})
+
 test('испытательная схема sections: строки, required, section action', async ({ page }) => {
     const errors = collectErrors(page)
     await loginAndWait(page, 'adv-sections', 'test/sections')

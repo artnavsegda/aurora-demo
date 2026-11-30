@@ -11,6 +11,7 @@
       "get": {
         "text": "hello",
         "invertable": "123",
+        "port": "11000",
         "number": 15,
         "integer": 3,
         "strict-enum": "a",

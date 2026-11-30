@@ -21,6 +21,17 @@
       "pattern": "^[0-9]+$",
       "enableInvert": true
     },
+    "port": {
+      "type": "string",
+      "title": "Port without inversion",
+      "description": "Service port; ! is a literal character",
+      "pattern": "^!?[0-9]+$",
+      "patternDescription": "digits, optionally prefixed with !",
+      "patternExample": [
+        "11000",
+        "!11000"
+      ]
+    },
     "number": {
       "type": "number",
       "title": "Number 10..20",

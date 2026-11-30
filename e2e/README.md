@@ -78,7 +78,8 @@ Playwright сам поднимает два демо-бэкенда: `8102` (Vue
   закрывается по первому успешному опросу, ждёт потерю и возврат устройства;
 - `09-adversarial-schemas` — испытательные схемы `/test/*`: битый regexp,
   массивы без `items`, битые `$ref`, пустой `enum`, `modificator` на
-  несуществующем поле, `cue`, actions (форма, confirm, поток, blob, без схемы).
+  несуществующем поле, `cue`, `!` без `enableInvert`, actions (форма, confirm,
+  поток, blob, без схемы).
   Схемы и данные — в `test-schemas/` и `fixtures/test-schemas.json`; включаются
   через `DEMO_TEST_SCHEMAS=1` (Playwright выставляет флаг сам).
 

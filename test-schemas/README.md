@@ -7,7 +7,8 @@
 ## Схемы
 
 - `/test/validation` — типы (`password`, `text`, без типа), `pattern`,
-  `enableInvert`, границы, `enum` (включая пустой), массивы без `items`,
+  `enableInvert` и порт без инверсии (`!` как литерал), границы, `enum`
+  (включая пустой), массивы без `items`,
   pair/select/text-массивы, `modificator` с несуществующим полем, `cue`
   (литералы, `$поле`, `/defaults`, отсутствующий источник), битые `$ref`,
   `readOnly`, несовпадающий default, `minimum > maximum`, битый regexp.
