@@ -236,6 +236,39 @@ describe('views/Main', () => {
         wrapper.destroy()
     })
 
+    test('loadDashboard: успех обновляет, ошибка и не-массив сохраняют сводку', async () => {
+        jest.useFakeTimers()
+        const makeReqDashboard = jest.fn()
+        const store = makeStore({ makeReqDashboard })
+        store.state.user.login = 'admin'
+        const wrapper = shallowMount(Main, {
+            store,
+            mocks: { $route: { path: '/' }, $router: { push: jest.fn() } },
+        })
+        expect(wrapper.vm.dashboard).toEqual([])
+
+        wrapper.vm.dashboard = [{ label: 'device', items: [] }]
+        makeReqDashboard.mockResolvedValueOnce([{ label: 'new', items: [] }])
+        wrapper.vm.loadDashboard()
+        for (let i = 0; i < 5; i++) await Promise.resolve()
+        expect(wrapper.vm.dashboard).toEqual([{ label: 'new', items: [] }])
+
+        makeReqDashboard.mockRejectedValueOnce(new Error('fail'))
+        wrapper.vm.loadDashboard()
+        for (let i = 0; i < 5; i++) await Promise.resolve()
+        expect(wrapper.vm.dashboard).toEqual([{ label: 'new', items: [] }])
+
+        makeReqDashboard.mockResolvedValueOnce({ error: 'bad' })
+        wrapper.vm.loadDashboard()
+        for (let i = 0; i < 5; i++) await Promise.resolve()
+        expect(wrapper.vm.dashboard).toEqual([{ label: 'new', items: [] }])
+
+        wrapper.vm.dashboard = [{ label: 'broken' }]
+        await wrapper.vm.$nextTick()
+        wrapper.vm.stopDashboard()
+        wrapper.destroy()
+    })
+
     test('beforeDestroy останавливает dashboard и чистит schema', () => {
         jest.useFakeTimers()
         const wrapper = shallowMount(Main, {

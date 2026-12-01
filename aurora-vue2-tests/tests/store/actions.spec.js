@@ -556,11 +556,81 @@ describe('store/actions', () => {
             expect(store.commit).toHaveBeenCalledWith('updateBoardInfo', { board: { model: 'R50' } })
         })
 
-        test('makeReqDashboard: ошибка возвращается', async () => {
+        test('makeReqDashboard: ошибка отклоняет промис', async () => {
             const store = makeStore()
             axios.post.mockRejectedValue(new Error('fail'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeInstanceOf(Error)
+        })
+
+        test('makeReqDashboard: не-массив возвращает пустую сводку', async () => {
+            const store = makeStore()
+            axios.post.mockResolvedValue({ data: { error: 'bad' } })
             const res = await actions.makeReqDashboard(store)
-            expect(res).toBeInstanceOf(Error)
+            expect(res).toEqual([])
+        })
+
+        test('makeReqDashboard: первый сбой не красит панель, второй — красит, успех сбрасывает', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: [] })
+            await actions.makeReqDashboard(store)
+            color.mockClear()
+
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeInstanceOf(Error)
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            axios.post.mockRejectedValueOnce(new Error('two'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeInstanceOf(Error)
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            axios.post.mockResolvedValueOnce({ data: [] })
+            await actions.makeReqDashboard(store)
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--def-color)')
+            color.mockRestore()
+        })
+
+        test('makeReqDashboard: ошибка сессии не считается сбоем панели', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: [] })
+            await actions.makeReqDashboard(store)
+            color.mockClear()
+
+            axios.post.mockRejectedValueOnce({
+                response: { status: 401 },
+                config: { url: '/script/dashboard' },
+            })
+            await expect(actions.makeReqDashboard(store)).rejects.toBeDefined()
+
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+            color.mockRestore()
+        })
+
+        test('logout сбрасывает счётчик сбоев сводки', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: [] })
+            await actions.makeReqDashboard(store)
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeDefined()
+            axios.post.mockRejectedValueOnce(new Error('two'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeDefined()
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            axios.post.mockResolvedValue({ data: {} })
+            actions.logout(store)
+            color.mockClear()
+
+            axios.post.mockRejectedValueOnce(new Error('three'))
+            await expect(actions.makeReqDashboard(store)).rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+            color.mockRestore()
         })
 
         test('setStatusModel обновляет строку', () => {

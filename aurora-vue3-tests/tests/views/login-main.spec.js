@@ -230,6 +230,38 @@ describe('views/Main', () => {
         wrapper.unmount()
     })
 
+    test('loadDashboard: успех обновляет, ошибка и не-массив сохраняют сводку', async () => {
+        vi.useFakeTimers()
+        const makeReqDashboard = vi.fn()
+        const store = makeStore({ makeReqDashboard })
+        store.state.user.login = 'admin'
+        const wrapper = shallowMount(Main, {
+            global: { plugins: [store], mocks: { $route: reactive({ path: '/' }), $router: { push: vi.fn() } } },
+        })
+        expect(wrapper.vm.dashboard).toEqual([])
+
+        wrapper.vm.dashboard = [{ label: 'device', items: [] }]
+        makeReqDashboard.mockResolvedValueOnce([{ label: 'new', items: [] }])
+        wrapper.vm.loadDashboard()
+        for (let i = 0; i < 5; i++) await Promise.resolve()
+        expect(wrapper.vm.dashboard).toEqual([{ label: 'new', items: [] }])
+
+        makeReqDashboard.mockRejectedValueOnce(new Error('fail'))
+        wrapper.vm.loadDashboard()
+        for (let i = 0; i < 5; i++) await Promise.resolve()
+        expect(wrapper.vm.dashboard).toEqual([{ label: 'new', items: [] }])
+
+        makeReqDashboard.mockResolvedValueOnce({ error: 'bad' })
+        wrapper.vm.loadDashboard()
+        for (let i = 0; i < 5; i++) await Promise.resolve()
+        expect(wrapper.vm.dashboard).toEqual([{ label: 'new', items: [] }])
+
+        wrapper.vm.dashboard = [{ label: 'broken' }]
+        await wrapper.vm.$nextTick()
+        wrapper.vm.stopDashboard()
+        wrapper.unmount()
+    })
+
     test('beforeUnmount отменяет стартовый таймер сводки', () => {
         vi.useFakeTimers()
         const store = makeStore()
