@@ -325,12 +325,14 @@ describe('store/actions', () => {
             store.state.user.login = 'admin'
             store.state.schemas = { a: 1 }
             store.state.showSyslog = true
+            store.state.user.acl.denied = ['/system']
 
             actions.logout(store)
 
             expect(axios.post).toHaveBeenCalledWith('/script/logout', { token: 'tok' })
             expect(store.state.user.token).toBeNull()
             expect(store.state.user.login).toBeNull()
+            expect(store.state.user.acl.denied).toEqual([])
             expect(store.state.schemas).toEqual({})
             expect(store.state.changes).toEqual({})
             expect(store.state.commited).toBe(true)
@@ -400,6 +402,33 @@ describe('store/actions', () => {
             expect(store.commit).toHaveBeenCalledWith('setHiddenSchemas', ['/b'])
             expect(store.dispatch).toHaveBeenCalledWith('loadSchema', expect.objectContaining({ file: '/a' }))
             expect(store.dispatch).toHaveBeenCalledWith('loadSchema', expect.objectContaining({ file: '/b' }))
+        })
+
+        test('loadSchemasList: пустой denied сбрасывает запреты прошлого пользователя', async () => {
+            const store = makeStore()
+            store.state.user.login = 'admin'
+            store.state.user.acl.denied = ['/system']
+            store.dispatch.mockResolvedValue(undefined)
+            axios.mockResolvedValue({
+                data: { list: ['/a'], hidden: [], visible: ['/a'], denied: [], chpasswd_req: 0 },
+            })
+
+            await actions.loadSchemasList(store)
+
+            expect(store.commit).toHaveBeenCalledWith('setDeniedSchemas', [])
+        })
+
+        test('loadSchemasList: denied нормализуется без завершающего слэша', async () => {
+            const store = makeStore()
+            store.state.user.login = 'admin'
+            store.dispatch.mockResolvedValue(undefined)
+            axios.mockResolvedValue({
+                data: { list: ['/a'], hidden: [], visible: ['/a'], denied: ['/system/', '/ip/'], chpasswd_req: 0 },
+            })
+
+            await actions.loadSchemasList(store)
+
+            expect(store.commit).toHaveBeenCalledWith('setDeniedSchemas', ['/system', '/ip'])
         })
 
         test('loadSchemasList: пустой список разлогинивает', async () => {

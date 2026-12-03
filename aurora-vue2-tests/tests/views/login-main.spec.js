@@ -53,6 +53,16 @@ describe('views/Login', () => {
         expect(dispatch).not.toHaveBeenCalledWith('login', expect.anything())
     })
 
+    test('экран входа очищает acl.denied прошлого пользователя', () => {
+        const store = makeStore()
+        store.state.user.acl.denied = ['/system']
+        shallowMount(Login, {
+            store,
+            mocks: { $router: { push: jest.fn() } },
+        })
+        expect(store.state.user.acl.denied).toEqual([])
+    })
+
     test('успешный вход ведёт на /', async () => {
         const store = makeStore()
         const router = { push: jest.fn() }
