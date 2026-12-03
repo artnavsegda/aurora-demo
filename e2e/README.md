@@ -80,12 +80,21 @@ Playwright сам поднимает два демо-бэкенда: `8102` (Vue
 - `14-dashboard-transient` — единичный сбой `/script/dashboard` не красит
   панель и не теряет последнюю сводку;
 - `15-dashboard-layout` — длинный `iccid` не выходит за плитку dashboard;
+- `16-ipsec-status-layout` — длинные `local-ts`/`remote-ts` не обрезаются
+  в таблице ipsec status (открытый баг `#52393585`, `test.fail`);
 - `09-adversarial-schemas` — испытательные схемы `/test/*`: битый regexp,
   массивы без `items`, битые `$ref`, пустой `enum`, `modificator` на
   несуществующем поле, `cue`, `!` без `enableInvert`, зависимая валидация,
   actions (форма, confirm, поток, blob, без схемы).
   Схемы и данные — в `test-schemas/` и `fixtures/test-schemas.json`; включаются
   через `DEMO_TEST_SCHEMAS=1` (Playwright выставляет флаг сам).
+
+## Открытые известные баги
+
+- `#52393585` — в `/tunnel/ipsec/status` длинные `local-ts`/`remote-ts`
+  не помещаются в колонку и обрезаются через `text-overflow: ellipsis`.
+  `e2e/16-ipsec-status-layout` помечен `test.fail`; после исправления
+  маркер нужно снять.
 
 ## Ранее известные баги Vue 2
 
