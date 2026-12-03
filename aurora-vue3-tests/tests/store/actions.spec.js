@@ -83,14 +83,32 @@ describe('store/actions', () => {
 
             const advance = (ms) => vi.advanceTimersByTimeAsync(ms)
 
-            test('waitForDisconnect: первый успех не закрывает окно, ждёт потерю и возврат', async () => {
+            test('waitForDisconnect: одиночный сбой не считается потерей устройства', async () => {
                 const store = pollStore(['ok', 'fail', 'ok'])
+                let done = false
+                actions.awaitProcessComplete(store, {
+                    timeout: 360, delay: 0, waitForDisconnect: true,
+                }).then(() => { done = true })
+
+                await advance(1000)
+                await advance(10000)
+                expect(done).toBe(false)
+
+                // успешный опрос после единичного сбоя: устройство всё ещё здесь
+                await advance(10000)
+                expect(done).toBe(false)
+                expect(store.dispatch).not.toHaveBeenCalledWith('blockerDeviceUnreachable')
+            })
+
+            test('waitForDisconnect: закрывает окно после двух сбоев и возврата', async () => {
+                const store = pollStore(['ok', 'fail', 'fail', 'ok'])
                 let done = false
                 const promise = actions.awaitProcessComplete(store, {
                     timeout: 360, delay: 0, waitForDisconnect: true,
                 }).then(() => { done = true })
 
                 await advance(1000)
+                await advance(10000)
                 expect(done).toBe(false)
 
                 await advance(10000)
