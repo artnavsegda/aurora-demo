@@ -79,6 +79,7 @@ Playwright сам поднимает два демо-бэкенда: `8102` (Vue
   после двух подряд сбоев и возврата устройства;
 - `14-dashboard-transient` — единичный сбой `/script/dashboard` не красит
   панель и не теряет последнюю сводку;
+- `15-dashboard-layout` — длинный `iccid` не выходит за плитку dashboard;
 - `09-adversarial-schemas` — испытательные схемы `/test/*`: битый regexp,
   массивы без `items`, битые `$ref`, пустой `enum`, `modificator` на
   несуществующем поле, `cue`, `!` без `enableInvert`, зависимая валидация,
