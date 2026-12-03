@@ -23,6 +23,29 @@ test('Aurora: commit и revert отправляют запросы', async ({ pa
     expect(errors).toEqual([])
 })
 
+test('Aurora: revert гасит индикатор commit', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'vue2', 'проверка для продового Vue 2')
+    const errors = collectErrors(page)
+    await login(page, 'parity-revert-indicator')
+    await open(page, '/ip/interface')
+
+    const row = page.locator('.patternProperties .property').filter({ hasText: 'port1' }).first()
+    await expect(row).toBeVisible({ timeout: 15_000 })
+    await row.click()
+
+    const metric = page.locator('.schema-element.metric input')
+    await expect(metric).toBeVisible({ timeout: 10_000 })
+    await metric.fill('65000')
+    await metric.press('Tab')
+
+    const commit = page.locator('.block.action.commit')
+    await expect(commit).toHaveClass(/not-commited/, { timeout: 10_000 })
+
+    await page.locator('.block.action').filter({ hasText: /^\s*revert\s*$/i }).click()
+    await expect(commit).not.toHaveClass(/not-commited/, { timeout: 15_000 })
+    expect(errors).toEqual([])
+})
+
 test('Aurora: ADD не отправляется с пустыми обязательными полями', async ({ page }) => {
     const requests = []
     page.on('request', (r) => {
