@@ -628,6 +628,19 @@ describe('store/actions', () => {
             expect(store.state.commited).toBe(true)
         })
 
+        test('revertAll: успешный revert сбрасывает changes и commited=true', async () => {
+            const store = makeStore()
+            store.state.changes = { '/qa/draft': true }
+            store.state.commited = false
+            axios.post.mockResolvedValue({})
+
+            actions.revertAll(store)
+            for (let i = 0; i < 10; i++) await Promise.resolve()
+
+            expect(store.state.changes).toEqual({})
+            expect(store.state.commited).toBe(true)
+        })
+
         test('commitAll: ошибка сохраняет changes и commited=false', async () => {
             const store = makeStore()
             store.state.changes = { '/qa/draft': true }
