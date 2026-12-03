@@ -119,6 +119,44 @@ describe('components: Header, Menu, окна', () => {
             expect(dispatch).toHaveBeenCalledWith('revertAll')
             expect(dispatch).toHaveBeenCalledWith('logout')
         })
+
+        test('canCommit: скрывает commit и revert при запрете /system/config', async () => {
+            const store = makeStore()
+            store.state.user.login = 'admin'
+            const wrapper = shallowMount(Header, {
+                global: { plugins: [store], mocks: { $route: { path: '/' }, $router: { push: vi.fn() } } },
+            })
+
+            const commit = () => wrapper.find('.block.action.commit')
+            expect(wrapper.vm.canCommit).toBe(true)
+            expect(commit().exists()).toBe(true)
+            expect(wrapper.text()).toContain('revert')
+
+            store.state.user.acl.denied = ['/system/config']
+            await wrapper.vm.$nextTick()
+            expect(wrapper.vm.canCommit).toBe(false)
+            expect(commit().exists()).toBe(false)
+            expect(wrapper.text()).not.toContain('revert')
+
+            store.state.user.acl.denied = ['/system']
+            await wrapper.vm.$nextTick()
+            expect(wrapper.vm.canCommit).toBe(false)
+            expect(commit().exists()).toBe(false)
+
+            store.state.user.acl.denied = ['/system/config/']
+            expect(wrapper.vm.canCommit).toBe(false)
+
+            store.state.user.acl.denied = ['/ip/interface']
+            await wrapper.vm.$nextTick()
+            expect(wrapper.vm.canCommit).toBe(true)
+            expect(commit().exists()).toBe(true)
+            expect(wrapper.text()).toContain('revert')
+
+            store.state.user.acl.denied = []
+            expect(wrapper.vm.canCommit).toBe(true)
+            store.state.user.acl = undefined
+            expect(wrapper.vm.canCommit).toBe(true)
+        })
     })
 
     describe('Menu', () => {
