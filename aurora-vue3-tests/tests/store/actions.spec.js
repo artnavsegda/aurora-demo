@@ -689,6 +689,19 @@ describe('store/actions', () => {
             expect(store.commit).toHaveBeenCalledWith('updateBoardInfo', { board: { model: 'R50' } })
         })
 
+        test('makeReqDashboard: запрос ограничен таймаутом 4 с', async () => {
+            const store = makeStore()
+            axios.post.mockResolvedValue({ data: [] })
+
+            await actions.makeReqDashboard(store)
+
+            expect(axios.post).toHaveBeenCalledWith(
+                '/script/dashboard',
+                { token: null },
+                { timeout: 4000 },
+            )
+        })
+
         test('makeReqDashboard: ошибка отклоняет промис', async () => {
             const store = makeStore()
             axios.post.mockRejectedValue(new Error('fail'))

@@ -279,6 +279,42 @@ describe('views/Main', () => {
         wrapper.destroy()
     })
 
+    test('loadDashboard: после сбоя повтор через 1 с, после успеха — через 5 с', async () => {
+        jest.useFakeTimers()
+        const makeReqDashboard = jest.fn(() => Promise.resolve([]))
+        const store = makeStore({ makeReqDashboard })
+        store.state.user.login = 'admin'
+        const wrapper = shallowMount(Main, {
+            store,
+            mocks: { $route: { path: '/' }, $router: { push: jest.fn() } },
+        })
+
+        // стартовый таймер dashboard
+        await jest.advanceTimersByTimeAsync(500)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(1)
+        wrapper.vm.stopDashboard()
+
+        makeReqDashboard.mockRejectedValueOnce(new Error('fail'))
+        wrapper.vm.loadDashboard()
+        await jest.advanceTimersByTimeAsync(0)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(2)
+
+        makeReqDashboard.mockResolvedValueOnce([{ label: 'new', items: [] }])
+        await jest.advanceTimersByTimeAsync(999)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(2)
+        await jest.advanceTimersByTimeAsync(1)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(3)
+
+        makeReqDashboard.mockResolvedValueOnce([{ label: 'new', items: [] }])
+        await jest.advanceTimersByTimeAsync(4999)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(3)
+        await jest.advanceTimersByTimeAsync(1)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(4)
+
+        wrapper.vm.stopDashboard()
+        wrapper.destroy()
+    })
+
     test('beforeDestroy останавливает dashboard и чистит schema', () => {
         jest.useFakeTimers()
         const wrapper = shallowMount(Main, {

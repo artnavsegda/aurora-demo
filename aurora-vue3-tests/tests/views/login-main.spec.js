@@ -271,6 +271,40 @@ describe('views/Main', () => {
         wrapper.unmount()
     })
 
+    test('loadDashboard: после сбоя повтор через 1 с, после успеха — через 5 с', async () => {
+        vi.useFakeTimers()
+        const makeReqDashboard = vi.fn(() => Promise.resolve([]))
+        const store = makeStore({ makeReqDashboard })
+        store.state.user.login = 'admin'
+        const wrapper = shallowMount(Main, {
+            global: { plugins: [store], mocks: { $route: reactive({ path: '/' }), $router: { push: vi.fn() } } },
+        })
+
+        await vi.advanceTimersByTimeAsync(500)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(1)
+        wrapper.vm.stopDashboard()
+
+        makeReqDashboard.mockRejectedValueOnce(new Error('fail'))
+        wrapper.vm.loadDashboard()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(2)
+
+        makeReqDashboard.mockResolvedValueOnce([{ label: 'new', items: [] }])
+        await vi.advanceTimersByTimeAsync(999)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(2)
+        await vi.advanceTimersByTimeAsync(1)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(3)
+
+        makeReqDashboard.mockResolvedValueOnce([{ label: 'new', items: [] }])
+        await vi.advanceTimersByTimeAsync(4999)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(3)
+        await vi.advanceTimersByTimeAsync(1)
+        expect(makeReqDashboard).toHaveBeenCalledTimes(4)
+
+        wrapper.vm.stopDashboard()
+        wrapper.unmount()
+    })
+
     test('beforeUnmount отменяет стартовый таймер сводки', () => {
         vi.useFakeTimers()
         const store = makeStore()
