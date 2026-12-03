@@ -69,6 +69,21 @@ describe('components/elements', () => {
             expect(wrapper.emitted().input).toHaveLength(2)
         })
 
+        test('дебаунс не теряет пробелы, blur/Enter обрезает', () => {
+            vi.useFakeTimers()
+            const wrapper = shallowMount(TextElement, {
+                props: { schema: { type: 'string' }, values: { name: 'hello' }, property_name: 'name' },
+            })
+
+            wrapper.vm.value = '  hello  '
+            wrapper.vm.update('  hello  ')
+            vi.advanceTimersByTime(700)
+            expect(wrapper.emitted().input[0]).toEqual(['  hello  '])
+
+            wrapper.vm.setValue('  hello  ')
+            expect(wrapper.emitted().input[1]).toEqual(['hello'])
+        })
+
         test('invert и password type', () => {
             const wrapper = shallowMount(TextElement, {
                 props: {

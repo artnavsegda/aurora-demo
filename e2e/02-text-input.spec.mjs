@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { apiGet, collectErrors, login, open } from './helpers.mjs'
 
 test('текстовое поле не съедает пробел между словами при паузе', async ({ page }, testInfo) => {
-    // Vue 2 обрезает значение по дебаунсу и теряет пробел; в Vue 3 исправлено
+    // Пробел сохраняется во время дебаунса и обрезается только на blur/Enter
     const errors = collectErrors(page)
     const token = await login(page, 'composite-text')
     await open(page, '/firewall/filter')
@@ -17,11 +17,21 @@ test('текстовое поле не съедает пробел между с
 
     await input.fill('hello ')
     await page.waitForTimeout(900)
+    await expect(input).toHaveValue('hello ')
+
     await input.press('End')
     await input.pressSequentially('world')
     await page.waitForTimeout(1000)
-
     await expect(input).toHaveValue('hello world')
+
+    // хвостовой пробел не теряется при дебаунсе, но обрезается на Tab
+    await input.press('End')
+    await input.pressSequentially(' ')
+    await page.waitForTimeout(900)
+    await expect(input).toHaveValue('hello world ')
+    await input.press('Tab')
+    await expect(input).toHaveValue('hello world')
+
     const data = await apiGet(page, token, '/firewall/filter')
     // вторая строка — редактируемое правило eb08bf27f
     expect(Object.values(data).map((v) => v.extra)).toContain('hello world')
