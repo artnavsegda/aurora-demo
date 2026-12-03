@@ -252,6 +252,11 @@ describe('store/actions', () => {
                 .rejects.toBeDefined()
             expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
 
+            axios.post.mockRejectedValueOnce(new Error('two'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
             color.mockRestore()
         })
 
@@ -270,6 +275,18 @@ describe('store/actions', () => {
             await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
                 .rejects.toBeDefined()
             expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            // отмены не считаются: первый реальный сбой ещё не красит
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            // второй реальный сбой подряд — красит
+            axios.post.mockRejectedValueOnce(new Error('two'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
 
             color.mockRestore()
         })
@@ -724,6 +741,12 @@ describe('store/actions', () => {
             await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
                 .rejects.toBeDefined()
             expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            // второй подряд после logout — красит
+            axios.post.mockRejectedValueOnce(new Error('three'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
 
             color.mockRestore()
         })
