@@ -179,7 +179,7 @@ describe('components/SectionOption', () => {
         expect(forced).toEqual([[{ value: 10, valid: true, force: true }]])
     })
 
-    test('updated: скрытое и readOnly поле не отправляют force', async () => {
+    test('updated: скрытое, cliOnly и readOnly поле не отправляют force', async () => {
         const hidden = mountOption({
             schema: { type: 'number', minimum: 5 },
             values: { value: 1 },
@@ -187,6 +187,14 @@ describe('components/SectionOption', () => {
         await hidden.setProps({ schema: { type: 'number', minimum: 5, hidden: true }, values: { value: 1 } })
         expect(hidden.vm.error).toBeUndefined()
         expect(hidden.emitted('value-update')).toBeUndefined()
+
+        const cliOnly = mountOption({
+            schema: { type: 'number', minimum: 5 },
+            values: { value: 1 },
+        })
+        await cliOnly.setProps({ schema: { type: 'number', minimum: 5, cliOnly: true }, values: { value: 1 } })
+        expect(cliOnly.vm.error).toBeUndefined()
+        expect(cliOnly.emitted('value-update')).toBeUndefined()
 
         const readOnly = mountOption({
             schema: { type: 'number', minimum: 5 },
