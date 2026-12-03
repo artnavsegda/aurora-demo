@@ -2,13 +2,10 @@ import { expect, test } from '@playwright/test'
 
 import { collectErrors, login, open } from './helpers.mjs'
 
-// #52393585: длинные local-ts/remote-ts не помещаются в колонки таблицы
-// ipsec status и обрезаются ellipsis. Тест фиксирует ожидаемое поведение —
-// значение видно целиком, — а test.fail отмечает известный баг. Когда
-// таблица начнёт переносить или расширять колонки, тест станет
-// неожиданно проходящим, и маркер нужно будет снять.
+// #52393585: длинные local-ts/remote-ts не должны обрезаться в колонках
+// таблицы ipsec status. После фикса значение переносится внутри колонки,
+// а не режется через text-overflow: ellipsis.
 test('Aurora: длинные значения в ipsec status не обрезаются', async ({ page }) => {
-    test.fail(true, 'известно: длинные значения в таблице ipsec status обрезаются')
     await page.setViewportSize({ width: 1919, height: 800 })
     const errors = collectErrors(page)
 
