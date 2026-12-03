@@ -221,6 +221,73 @@ describe('store/actions', () => {
                 .rejects.toThrow('fail')
         })
 
+        test('ajaxPostExec: краснеет только после двух транспортных сбоев подряд', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: {} })
+            await actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} })
+            color.mockClear()
+
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            axios.post.mockRejectedValueOnce(new Error('two'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            axios.post.mockResolvedValueOnce({ data: {} })
+            await actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} })
+            expect(color).toHaveBeenCalledWith('--prim-color', 'var(--def-color)')
+
+            color.mockRestore()
+        })
+
+        test('ajaxPostExec: ответ с HTTP-ошибкой сбрасывает счётчик сбоев', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: {} })
+            await actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} })
+            color.mockClear()
+
+            // устройство ответило: связь есть, счётчик обнуляется
+            axios.post.mockRejectedValueOnce({ response: { status: 500 }, config: { url: '/script/wrapper' } })
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+
+            // один транспортный сбой после этого не красит панель
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            color.mockRestore()
+        })
+
+        test('ajaxPostExec: отменённый запрос не считается потерей связи', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: {} })
+            await actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} })
+            color.mockClear()
+
+            axios.post.mockRejectedValueOnce({ __CANCEL__: true })
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            axios.post.mockRejectedValueOnce({ __CANCEL__: true })
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
+            color.mockRestore()
+        })
+
+
         test('schemaActionExec собирает wrapper-запрос', async () => {
             const store = makeStore()
             axios.post.mockResolvedValue({ data: {} })
@@ -648,6 +715,27 @@ describe('store/actions', () => {
             axios.post.mockRejectedValueOnce(new Error('three'))
             await expect(actions.makeReqDashboard(store)).rejects.toBeDefined()
             expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+            color.mockRestore()
+        })
+
+        test('logout сбрасывает счётчик транспортных сбоев', async () => {
+            const store = makeStore()
+            const color = jest.spyOn(document.documentElement.style, 'setProperty')
+
+            axios.post.mockResolvedValueOnce({ data: {} })
+            await actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} })
+            axios.post.mockRejectedValueOnce(new Error('one'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+
+            actions.logout(store)
+            color.mockClear()
+
+            axios.post.mockRejectedValueOnce(new Error('two'))
+            await expect(actions.ajaxPostExec(store, { uri: '/x', values: {}, opts: {} }))
+                .rejects.toBeDefined()
+            expect(color).not.toHaveBeenCalledWith('--prim-color', 'var(--error-color)')
+
             color.mockRestore()
         })
 
