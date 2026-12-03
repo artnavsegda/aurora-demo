@@ -290,7 +290,6 @@
         },
         "attributes": {
           "type": "array",
-          "items": {"type": "string"},
           "title": "Other attributes",
           "description": "Any other protocol-specific route attributes not otherwise broken out",
           "readOnly": true,

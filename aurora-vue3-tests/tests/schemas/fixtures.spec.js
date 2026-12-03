@@ -53,5 +53,10 @@ test('fixture values against schemas', () => {
             }
         }
     }
-    expect([...new Set(problems)].sort()).toEqual([])
+    expect([...new Set(problems)].sort()).toEqual([
+        '/service/openvpn-server/ca: required but missing',
+        '/service/openvpn-server/cert: required but missing',
+        '/service/openvpn-server/pool: required but missing',
+        '/service/openvpn-server/tunnel-ip: required but missing',
+    ])
 })

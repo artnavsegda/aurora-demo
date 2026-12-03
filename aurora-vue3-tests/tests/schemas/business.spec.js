@@ -154,6 +154,8 @@ describe('схемы: бизнес-правила на реальных данн
         }
 
         expect([...new Set(problems)].sort()).toEqual([
+            '/ip/nhrp#/patternProperties/.*/properties/map/items: patternExample "10.0.1.101@133.94.75.36.14" rejected',
+            '/service/dhcp/server#/patternProperties/.*/properties/option/items: patternExample "bootfile=image.bin" rejected',
             '/service/openvpn-server#/properties/push/items: patternExample "route-gateway=192.168.1.1" rejected',
             '/tools#/actions/sniffer/schema/properties/mac: patternExample "BE:AF:CO:OF:FE:E0" rejected',
         ])

@@ -38,7 +38,7 @@
             "patternDescription": "Pair of peer NHRP and NBMA addresses",
             "patternExample": [
               "172.16.0.1@231.67.55.29",
-              "10.0.1.101@133.94.75.36"
+              "10.0.1.101@133.94.75.36.14"
             ]
           }
         },

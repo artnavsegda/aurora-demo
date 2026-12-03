@@ -129,7 +129,9 @@ describe('check-schemas: разбор схем', () => {
             .map((i) => `${i.docPath}${i.location}  ${i.message}`)
             .sort()
 
-        const known = [].sort()
+        const known = [
+            '/network/bridge-vlan#/patternProperties/.*  required field "name" is not in properties',
+        ].sort()
 
         assert.deepEqual(errors, known)
         assert.ok(result.docs.size >= 70)

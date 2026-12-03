@@ -271,6 +271,7 @@
           "hidden": true,
           "noExport": true,
           "readOnly": false,
+          "default": "auto",
           "modificator": [
             {
               "if": [

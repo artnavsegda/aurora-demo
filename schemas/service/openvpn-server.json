@@ -7,6 +7,12 @@
   "title": "OpenVPN server",
   "description": "OpenVPN Server configuration",
   "type": "object",
+  "required": [
+    "tunnel-ip",
+    "pool",
+    "ca",
+    "cert"
+  ],
   "properties": {
     "name": {
       "$ref": "/defaults#/definitions/name",

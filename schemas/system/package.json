@@ -25,7 +25,8 @@
         "depends": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "enum": []
           },
           "description": "Package dependencies",
           "readOnly": true
