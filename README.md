@@ -53,7 +53,7 @@ PORT=8098 npm start
 ```sh
 # frontend/aurora уже содержит Vue 2 dist в брендинге Donyx; при обновлении:
 # scripts/prepare-frontend.sh /path/to/aurora-vue2-donyx/dist
-docker build --platform linux/amd64 -t aurora-demo-backend:2026-11-24-donyx-amd64 .
+docker build --platform linux/amd64 -t aurora-demo-backend:2026-12-07-donyx-amd64 .
 docker compose -f docker-compose.deploy.yml up -d
 ```
 
@@ -64,7 +64,7 @@ docker run -d --name aurora-demo \
   -p 8080:8080 \
   --read-only --tmpfs /tmp:rw,noexec,nosuid,nodev \
   --cap-drop ALL --security-opt no-new-privileges:true \
-  aurora-demo-backend:2026-11-24-donyx-amd64
+  aurora-demo-backend:2026-12-07-donyx-amd64
 ```
 
 Образ: non-root, read-only rootfs, `cap_drop: ALL`, лимит памяти,
