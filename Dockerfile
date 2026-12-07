@@ -6,9 +6,13 @@ LABEL org.opencontainers.image.title="aurora-demo-backend" \
 
 WORKDIR /app
 
+ARG DEMO_PROFILE=
+ARG FRONTEND_DIR=aurora
+
 ENV NODE_ENV=production \
     PORT=8080 \
-    FRONTEND_DIST=/app/frontend/aurora
+    DEMO_PROFILE=${DEMO_PROFILE} \
+    FRONTEND_DIST=/app/frontend/${FRONTEND_DIR}
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
@@ -17,6 +21,7 @@ COPY src ./src
 COPY schemas ./schemas
 COPY shared ./shared
 COPY fixtures ./fixtures
+COPY profiles ./profiles
 COPY public ./public
 
 # сюда кладётся собранный фронтенд Aurora Vue 2: frontend/aurora
