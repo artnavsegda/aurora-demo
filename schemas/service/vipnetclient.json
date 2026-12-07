@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "title": "vipnet",
+  "type": "object",
+  "description": "ViPNet client",
+  "ruDescription": "ViPNet client",
+  "actions": {
+    "install": {
+      "description": "Install keys distribution",
+      "ruDescription": "Установка дистрибутива ключей",
+      "exec": "handler",
+      "args": ["install", "service/vipnettools"],
+      "wait": true,
+      "schema": {
+        "required": ["keyfile", "password"],
+        "properties": {
+          "keyfile": {
+            "title": "keys distribution file",
+            "type": "string",
+            "description": "vipnet keys distribution file",
+            "ruDescription": "Файл дистрибутива ключей",
+            "cue": ["/storage/file[file-type:!temporary]"],
+            "hidden": false
+          },
+          "password": {
+            "$ref": "/defaults#/definitions/password",
+            "title": "Password",
+            "description": "Password",
+            "ruDescription": "Пароль",
+            "hidden": false
+          }
+        }
+      }
+    },
+    "start": {
+      "exec": "handler",
+      "args": ["start", "service/vipnettools"],
+      "description": "vipnet start",
+      "ruDescription": "Запустить ViPNet Client",
+      "wait": true
+    },
+    "stop": {
+      "exec": "handler",
+      "args": ["stop", "service/vipnettools"],
+      "description": "vipnet stop",
+      "ruDescription": "Остановить ViPNet Client",
+      "wait": true
+    },
+    "info": {
+      "exec": "handler",
+      "args": ["info", "service/vipnettools"],
+      "description": "vipnet info",
+      "ruDescription": "Просмотр информации о своём узле и о ViPNet Client",
+      "wait": true
+    },
+    "nodes": {
+      "exec": "handler",
+      "args": ["list", "service/vipnettools"],
+      "description": "list nodes",
+      "ruDescription": "Просмотр списка узлов",
+      "wait": true
+    },
+    "delete": {
+      "exec": "handler",
+      "args": ["delete", "service/vipnettools"],
+      "description": "delete keys",
+      "ruDescription": "Удалить ключи",
+      "wait": true,
+      "confirm": "You are about to delete the current VPN configuration. To access protected resources, you will have to reinstall the keys. Are you sure you want to continue?"
+    }
+  },
+  "status": {
+    "exec": "subscript/service/vipnet.uc",
+    "args": ["status"]
+  },
+  "set": {
+    "exec": "subscript/service/vipnet.uc",
+    "args": ["set"]
+  },
+  "acquire": {
+    "exec": "subscript/service/vipnet.uc",
+    "args": ["get"]
+  }
+}

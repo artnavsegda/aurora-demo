@@ -84,6 +84,8 @@ Playwright сам поднимает два демо-бэкенда: `8102` (Vue
   внутри колонки, а не обрезаются в таблице ipsec status;
 - `17-wireless-open-sets` — открытие wireless adapter не отправляет `@set`
   без действий пользователя (открытый баг `#67199475`, `test.fail`);
+- `18-schema-fields` — `vipnetclient install` требует `keyfile`/`password`,
+  `serial-port` показывает NTRIP-поля по ключу `ntripclient-installed`;
 - `09-adversarial-schemas` — испытательные схемы `/test/*`: битый regexp,
   массивы без `items`, битые `$ref`, пустой `enum`, `modificator` на
   несуществующем поле, `cue`, `!` без `enableInvert`, зависимая валидация,

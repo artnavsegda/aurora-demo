@@ -36,10 +36,37 @@ describe('подтверждённые правки схем [#75557467]', () =>
         }
     })
 
+    test('vipnetclient: install требует keyfile и password, без url', () => {
+        const install = docs.get('/service/vipnetclient').actions.install.schema
+        assert.deepEqual(install.required, ['keyfile', 'password'])
+        assert.ok(install.properties.keyfile)
+        assert.ok(install.properties.password)
+        assert.equal(install.properties.url, undefined)
+    })
+
+    test('serial-port: NTRIP-условия используют ключ ntripclient-installed', () => {
+        const props = section('/peripheral/serial-port').properties
+        const conditions = []
+        for (const [name, prop] of Object.entries(props)) {
+            for (const mod of prop.modificator || []) {
+                for (const cond of mod.if || []) {
+                    if (Object.prototype.hasOwnProperty.call(cond, 'ntripclient-installed'))
+                        conditions.push({ name, value: cond['ntripclient-installed'] })
+                }
+            }
+        }
+        assert.equal(conditions.length, 11)
+        assert.equal(conditions.every((c) => c.value === true), true)
+        assert.equal(JSON.stringify(section('/peripheral/serial-port')).includes('ntripclient_installed'), false)
+    })
+
     test('check-schemas больше не считает эти пути ошибочными', () => {
         const { issues } = analyzeSchemas()
         const errors = issues.filter((i) => i.level === 'error')
-        for (const path of ['/network/fdb', '/firewall/mangle', '/mobile/sms', '/tunnel/l2tp-v3'])
+        for (const path of [
+            '/network/fdb', '/firewall/mangle', '/mobile/sms', '/tunnel/l2tp-v3',
+            '/service/vipnetclient', '/peripheral/serial-port',
+        ])
             assert.equal(errors.some((i) => i.docPath === path), false, path)
     })
 })
