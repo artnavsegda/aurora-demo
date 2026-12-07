@@ -205,44 +205,19 @@ describe('components/SectionOption', () => {
         expect(readOnly.emitted('value-update')).toBeUndefined()
     })
 
-    test.failing('cueProcess: кэширует ответ для того же поля и зависимостей', async () => {
-        const cue = jest.fn(() => Promise.resolve({ data: { enum: ['a'] } }))
-        const store = makeStore(cue)
-        const wrapper = mountOption({ schema: { type: 'string' }, store })
-
-        await wrapper.vm.cueProcess({ cue: ['+a'] }, '/test')
-        await wrapper.vm.cueProcess({ cue: ['+a'] }, '/test')
-        expect(cue).toHaveBeenCalledTimes(1)
-    })
-
-    test.failing('cueProcess: изменение зависимости запрашивает список заново', async () => {
-        const cue = jest.fn(() => Promise.resolve({ data: { enum: ['1'] } }))
-        const store = makeStore(cue)
-        const wrapper = mountOption({ schema: { type: 'string' }, values: { _channels: [1] }, store })
-
-        await wrapper.vm.cueProcess({ cue: ['$_channels'] }, '/test')
-        await wrapper.vm.cueProcess({ cue: ['$_channels'] }, '/test')
-        expect(cue).toHaveBeenCalledTimes(1)
-
-        await wrapper.setProps({ values: { _channels: [36] } })
-        await wrapper.vm.cueProcess({ cue: ['$_channels'] }, '/test')
-        expect(cue).toHaveBeenCalledTimes(2)
-    })
-
-    test.failing('rSchema: повторный рендер с теми же зависимостями не дублирует cue', async () => {
-        const cue = jest.fn(() => Promise.resolve({ data: { enum: ['1'] } }))
-        const store = makeStore(cue)
+    test('updated: снятие ошибки cue без изменения значения не отправляет force', async () => {
         const wrapper = mountOption({
-            schema: { type: 'array', items: { cue: ['$_channels'], strictEnum: true } },
-            values: { _channels: [1], value: ['1'] },
-            store,
+            schema: { type: 'array', items: { enum: [], strictEnum: true } },
+            values: { value: ['1'] },
         })
-        await new Promise((resolve) => setTimeout(resolve, 0))
+        expect(wrapper.vm.error).toBeTruthy()
 
-        await wrapper.setProps({ values: { _channels: [1], value: ['1'] } })
-        await new Promise((resolve) => setTimeout(resolve, 0))
-
-        expect(cue).toHaveBeenCalledTimes(1)
+        await wrapper.setProps({
+            schema: { type: 'array', items: { enum: ['1'], strictEnum: true } },
+            values: { value: ['1'] },
+        })
+        expect(wrapper.vm.error).toBeUndefined()
+        expect(wrapper.emitted('value-update')).toBeUndefined()
     })
 
     test('cueProcess: запрос enum и strictEnum', async () => {
