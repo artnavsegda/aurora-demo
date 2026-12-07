@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "documentation": [
+    "local",
+    "global"
+  ],
+  "title": "IPSec Settings",
+  "description": "IPsec global configuration parameters",
+  "type": "object",
+  "hidden": true,
+  "noExport": true,
+  "properties": {
+    "debug": {
+      "type": "string",
+      "description": "Debug verbosity level",
+      "enum": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
+    "port": {
+      "$ref": "/defaults#/definitions/port",
+      "description": "Local IKE service port",
+      "default": "500"
+    },
+    "natt_port": {
+      "$ref": "/defaults#/definitions/port",
+      "description": "Local NAT-Traversal (NAT-T) port",
+      "default": "4500"
+    },
+    "install_routes": {
+      "type": "string",
+      "default": "no",
+      "hidden": true
+    },
+    "retransmit_tries": {
+      "type": "integer",
+      "default": 1,
+      "hidden": true
+    },
+    "extra": {
+      "type": "array",
+      "title": "Extra parameters",
+      "hidden": true,
+      "uniqueItems": true,
+      "items": {
+        "type": "pair",
+        "pattern": "[_\\-\\/!.,%@A-Za-z0-9]",
+        "patternDescription": "<option>=<value>"
+      }
+    }
+  },
+  "apply": {
+    "exec": "handler",
+    "args": [
+      "apply",
+      "ipsec/strongswan"
+    ]
+  },
+  "set": {
+    "exec": "handler",
+    "args": [
+      "set",
+      "ipsec/strongswan"
+    ]
+  },
+  "acquire": {
+    "exec": "handler",
+    "args": [
+      "get",
+      "ipsec/strongswan"
+    ]
+  }
+}

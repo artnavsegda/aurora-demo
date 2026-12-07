@@ -5,13 +5,26 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '..')
 
+// Профиль демо: без переменной — текущий Donyx iRM, с DEMO_PROFILE —
+// отдельный набор schemas/fixtures из profiles/<name>.
+const profile = process.env.DEMO_PROFILE || ''
+if (profile && !/^[a-z0-9._-]+$/i.test(profile))
+    throw new Error(`invalid DEMO_PROFILE: ${profile}`)
+const profileRoot = profile ? path.join(root, 'profiles', profile) : root
+if (profile && !fs.existsSync(profileRoot))
+    throw new Error(`unknown DEMO_PROFILE: ${profile}`)
+const fixturesDir = path.join(profileRoot, 'fixtures')
+
+export const PROFILE = profile || 'donyx-irm'
+export const SCHEMA_ROOT = path.join(profileRoot, 'schemas')
+
 export const fixture = JSON.parse(
-    fs.readFileSync(path.join(root, 'fixtures', 'fixtures.json'), 'utf8'),
+    fs.readFileSync(path.join(fixturesDir, 'fixtures.json'), 'utf8'),
 )
 
 // Сводка снята с устройства вместе с @get/status: состав секций (device,
 // hardware, temperature, mobile, interface, ipsec) у Donyx отличается от R50.
-const dashboardFile = path.join(root, 'fixtures', 'dashboard.json')
+const dashboardFile = path.join(fixturesDir, 'dashboard.json')
 export const dashboardFixture = fs.existsSync(dashboardFile)
     ? JSON.parse(fs.readFileSync(dashboardFile, 'utf8'))
     : []
@@ -88,7 +101,7 @@ export function schemaFor(pathname) {
     try {
         const file = pathname.startsWith('/test/')
             ? path.join(testSchemasRoot, pathname.slice('/test/'.length) + '.json')
-            : path.join(root, 'schemas', pathname.replace(/^\//, '') + '.json')
+            : path.join(SCHEMA_ROOT, pathname.replace(/^\//, '') + '.json')
         schema = JSON.parse(fs.readFileSync(file, 'utf8'))
     } catch (e) {
         schema = null

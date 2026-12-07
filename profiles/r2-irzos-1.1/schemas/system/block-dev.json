@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/schema#",
+  "documentation": [
+    "local",
+    "global"
+  ],
+  "title": "Block device management",
+  "description": "Block device management",
+  "type": "object",
+  "noCache": true,
+  "properties": {
+    "_device": {
+      "type": "array",
+      "readOnly": true,
+      "hidden": true
+    }
+  },
+  "actions": {
+    "overlay_dev": {
+      "exec": "subscript/system/blockdev.uc",
+      "args": [
+        "overlay_dev"
+      ],
+      "description": "Choose device for mount as overlay",
+      "schema": {
+        "required": [
+          "device"
+        ],
+        "properties": {
+          "device": {
+            "cue": [
+              "$_device"
+            ],
+            "description": "The device name"
+          }
+        }
+      },
+      "checkConnection": {
+        "timeout": 360,
+        "delay": 30,
+        "text": "Changing overlay. Please wait"
+      }
+    }
+  },
+  "acquire": {
+    "exec": "subscript/system/blockdev.uc",
+    "args": [
+      "get"
+    ]
+  },
+  "status": {
+    "exec": "subscript/system/blockdev.uc",
+    "args": [
+      "status"
+    ]
+  }
+}

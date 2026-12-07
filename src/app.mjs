@@ -10,10 +10,10 @@ import {
     auth, logout, requireSession, wrapper,
 } from './legacy.mjs'
 import { board, dashboard } from './dashboard.mjs'
+import { SCHEMA_ROOT } from './fixtures.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '..')
-const schemaRoot = path.join(root, 'schemas')
 const testSchemaRoot = path.join(root, 'test-schemas')
 const publicRoot = path.join(root, 'public')
 
@@ -174,7 +174,7 @@ export async function buildApp(options = {}) {
         }
         const file = rel.startsWith('test/')
             ? safeJoin(testSchemaRoot, rel.slice('test/'.length))
-            : safeJoin(schemaRoot, rel)
+            : safeJoin(SCHEMA_ROOT, rel)
         if (!file) {
             reply.code(403).type('text/plain; charset=utf-8').send('Access Denied')
             return
