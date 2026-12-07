@@ -1,8 +1,8 @@
 {
     "source": "donyx-irm snapshot donyx-snapshot-2026-11-24",
     "hostname": "Router",
-    "model": "Donyx iRM",
-    "serial": "DONYX-DEMO-0001",
+    "model": "dnxOS Demo",
+    "serial": "DNX1000888",
     "list": [
         "/event",
         "/firewall/connections",
