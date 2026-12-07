@@ -34,3 +34,5 @@ frontend/README.md
 *.tar
 *.tgz
 *.log
+# схемы, которых нет в Donyx-сборке
+schemas/service/vipnetclient.json

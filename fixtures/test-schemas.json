@@ -4,10 +4,16 @@
     "/test/sections",
     "/test/actions",
     "/test/edge",
-    "/test/dependent"
+    "/test/dependent",
+    "/service/vipnetclient"
   ],
   "hidden": [],
   "data": {
+    "/service/vipnetclient": {
+      "get": {},
+      "status": null,
+      "records": {}
+    },
     "/test/validation": {
       "get": {
         "text": "hello",
