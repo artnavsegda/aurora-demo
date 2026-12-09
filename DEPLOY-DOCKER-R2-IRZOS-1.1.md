@@ -100,6 +100,42 @@ contains the R2 board (`RL22w`, MediaTek) and firmware `1.1.2`.
 
 Login: any non-empty username, any password.
 
+## Fixtures override
+
+Fixtures can be mounted into the container and applied over the selected
+profile without rebuilding the image:
+
+```sh
+DEMO_FIXTURES_DIR=./my-fixtures \
+DEMO_FIXTURES=/fixtures/fixtures.json \
+docker compose -f docker-compose.deploy.r2-irzos-1.1.yml \
+  -f docker-compose.fixtures.yml up -d
+```
+
+Several files are merged in order:
+
+```sh
+DEMO_FIXTURES_DIR=./my-fixtures \
+DEMO_FIXTURES=/fixtures/base.json,/fixtures/extra.json \
+docker compose -f docker-compose.deploy.r2-irzos-1.1.yml \
+  -f docker-compose.fixtures.yml up -d
+```
+
+A fixture file is either:
+
+- an object in the `fixtures/fixtures.json` shape
+  (`source`, `hostname`, `model`, `serial`, `list`, `hidden`, `data`),
+  optionally with `dashboard`;
+- a JSON array in the `fixtures/dashboard.json` shape.
+
+Files are applied in order: `data` overrides by path, `list`/`hidden` are
+united, `dashboard` comes from the last file that provides it. The same can be
+passed on the command line:
+
+```sh
+node src/server.mjs --fixtures /fixtures/base.json --fixtures /fixtures/extra.json
+```
+
 ## Notes
 
 - The Donyx image (`aurora-demo-backend:2026-12-07-donyx-amd64`) remains

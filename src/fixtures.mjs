@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { applyFixtureOverlays, parseFixturePaths } from './fixture-overlay.mjs'
+
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '..')
 
@@ -25,9 +27,16 @@ export const fixture = JSON.parse(
 // Сводка снята с устройства вместе с @get/status: состав секций (device,
 // hardware, temperature, mobile, interface, ipsec) у Donyx отличается от R50.
 const dashboardFile = path.join(fixturesDir, 'dashboard.json')
-export const dashboardFixture = fs.existsSync(dashboardFile)
+export let dashboardFixture = fs.existsSync(dashboardFile)
     ? JSON.parse(fs.readFileSync(dashboardFile, 'utf8'))
     : []
+
+// Дополнительные фикстуры из DEMO_FIXTURES/--fixtures накладываются на профиль.
+export const FIXTURE_FILES = parseFixturePaths(process.env.DEMO_FIXTURES)
+if (FIXTURE_FILES.length) {
+    const merged = applyFixtureOverlays(fixture, dashboardFixture, FIXTURE_FILES)
+    dashboardFixture = merged.dashboard
+}
 
 // Испытательные схемы (/test/...): подключаются только для тестового прогона,
 // чтобы не появляться в обычном демо.

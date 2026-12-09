@@ -91,6 +91,11 @@ healthcheck. Проверено: `docker build --platform linux/amd64`, `/health
 
 ## Данные
 
+Дополнительные фикстуры можно наложить на выбранный профиль без пересборки
+образа: смонтировать JSON в контейнер и передать `DEMO_FIXTURES` или
+`--fixtures` серверу. Формат файлов и пример Docker Compose — в
+`DEPLOY-DOCKER-R2-IRZOS-1.1.md`.
+
 `fixtures/fixtures.json` и `fixtures/dashboard.json` собраны из слепка Donyx iRM:
 
 ```sh

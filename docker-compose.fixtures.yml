@@ -1,0 +1,24 @@
+# Override for docker-compose.deploy*.yml: mount fixture JSON files and
+# overlay them on the selected profile at container start.
+#
+# Single file:
+#   DEMO_FIXTURES_DIR=./my-fixtures \
+#   DEMO_FIXTURES=/fixtures/fixtures.json \
+#   docker compose -f docker-compose.deploy.r2-irzos-1.1.yml \
+#     -f docker-compose.fixtures.yml up -d
+#
+# Multiple files (merged in order):
+#   DEMO_FIXTURES_DIR=./my-fixtures \
+#   DEMO_FIXTURES=/fixtures/base.json,/fixtures/extra.json \
+#   docker compose -f docker-compose.deploy.r2-irzos-1.1.yml \
+#     -f docker-compose.fixtures.yml up -d
+#
+# The files are read-only and do not require rebuilding the image.
+services:
+  aurora:
+    volumes:
+      - ${DEMO_FIXTURES_DIR:-./fixtures}:/fixtures:ro
+    environment:
+      DEMO_FIXTURES: ${DEMO_FIXTURES:-/fixtures/fixtures.json}
+    # Equivalent CLI form:
+    # command: ["node", "src/server.mjs", "--fixtures", "/fixtures/base.json", "/fixtures/extra.json"]
