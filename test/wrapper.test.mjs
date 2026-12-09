@@ -143,6 +143,22 @@ describe('wrapper: схемы, чтение и запись', () => {
         assert.equal(after[keys[0]].text, before[keys[0]].text)
     })
 
+    test('add /mobile/apn: status не придумывает state и .name', async () => {
+        const token = await loginToken(app, 'apn-state')
+        const add = await call(app, token, 'add', '/mobile/apn', {
+            apn: 'internet',
+            mccmnc: '46000',
+            mode: 'auto',
+            slot: 'any',
+        })
+        assert.equal(add.statusCode, 200)
+        const key = Object.keys(add.json())[0]
+
+        const one = await call(app, token, 'status', '/mobile/apn', { _section: key })
+        assert.equal(one.statusCode, 200)
+        assert.deepEqual(one.json(), {})
+    })
+
     test('status: таблица и запись', async () => {
         const token = await loginToken(app, 'status-test')
         const table = await call(app, token, 'status', '/ip/interface')

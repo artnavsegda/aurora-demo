@@ -193,14 +193,17 @@ function reorder(session, schema, path, data) {
 
 function stateWord(row) {
     if (!row || typeof row !== 'object')
-        return 4
+        return undefined
     if (typeof row._state === 'number')
         return row._state
     if (typeof row.state === 'number')
         return row.state
-    const disabled = row.disabled
+    // Без state/_state состояние можно вывести только из disabled.
+    // Если и его нет — не придумываем состояние.
+    if (row.disabled === undefined || row.disabled === null)
+        return undefined
     let state = 4
-    if (['1', 1, true, 'true'].includes(disabled))
+    if (['1', 1, true, 'true'].includes(row.disabled))
         state |= 2
     return state
 }
@@ -221,10 +224,10 @@ function generatedStatus(session, schema, path) {
             const name = schema && schema.namesake && row[schema.namesake] != null
                 ? row[schema.namesake]
                 : key
-            const entry = {
-                name: String(name),
-                state: stateWord(row),
-            }
+            const entry = { name: String(name) }
+            const state = stateWord(row)
+            if (state !== undefined)
+                entry.state = state
             for (const field of show) {
                 if (field === 'state' || field === 'name')
                     continue
@@ -302,11 +305,16 @@ function statusFor(session, path, section) {
         if (value === undefined) {
             const key = findKey(schema, data, section)
             if (key && data[key]) {
-                const row = data[key]
-                value = { ...row }
-                delete value._name
-                value.state = stateWord(row)
+                // Нет собранного status для этой записи: не копируем сюда
+                // конфиг (@get). Состояние берём только если оно выводится
+                // из самой записи, иначе статуса нет.
+                const state = stateWord(data[key])
+                value = state === undefined ? {} : { state }
             }
+        }
+        if (value && typeof value === 'object') {
+            delete value._name
+            delete value['.name']
         }
         return value === undefined ? {} : liveStatus(value)
     }
