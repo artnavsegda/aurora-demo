@@ -6,6 +6,10 @@ import { defineConfig, devices } from '@playwright/test'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const vue2 = process.env.AURORA_VUE2_DIST || path.join(here, 'frontend', 'vue2')
 const vue3 = process.env.AURORA_VUE3_DIST || path.join(here, 'frontend', 'vue3')
+const testFixtures = [
+    path.join(here, 'fixtures', 'test', 'fixtures.json'),
+    path.join(here, 'fixtures', 'test', 'dashboard.json'),
+].join(',')
 
 function server(port, dist) {
     return {
@@ -17,6 +21,7 @@ function server(port, dist) {
             FRONTEND_DIST: dist,
             LOG_LEVEL: 'warn',
             DEMO_TEST_SCHEMAS: '1',
+            DEMO_FIXTURES: process.env.DEMO_FIXTURES || testFixtures,
         },
         url: `http://127.0.0.1:${port}/healthz`,
         reuseExistingServer: false,

@@ -7,8 +7,8 @@
   "scripts": {
     "start": "node src/server.mjs",
     "dev": "node --watch src/server.mjs",
-    "test": "node --test test/*.test.mjs",
-    "test:watch": "node --test --watch test/*.test.mjs",
+    "test": "DEMO_FIXTURES=${DEMO_FIXTURES:-fixtures/test/fixtures.json,fixtures/test/dashboard.json} node --test test/*.test.mjs",
+    "test:watch": "DEMO_FIXTURES=${DEMO_FIXTURES:-fixtures/test/fixtures.json,fixtures/test/dashboard.json} node --test --watch test/*.test.mjs",
     "fixtures": "python3 scripts/build-fixtures.py",
     "test:aurora": "npm --prefix aurora-vue2-tests test",
     "coverage:aurora": "npm --prefix aurora-vue2-tests run coverage",

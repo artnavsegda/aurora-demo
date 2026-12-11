@@ -6,6 +6,10 @@ import { defineConfig, devices } from '@playwright/test'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const halo = process.env.HALO_DIST ||
     path.join(here, 'frontend', 'halo')
+const testFixtures = [
+    path.join(here, 'fixtures', 'test', 'fixtures.json'),
+    path.join(here, 'fixtures', 'test', 'dashboard.json'),
+].join(',')
 
 export default defineConfig({
     testDir: './e2e/halo',
@@ -27,6 +31,7 @@ export default defineConfig({
             PORT: '8104',
             FRONTEND_DIST: halo,
             LOG_LEVEL: 'warn',
+            DEMO_FIXTURES: process.env.DEMO_FIXTURES || testFixtures,
         },
         url: 'http://127.0.0.1:8104/healthz',
         reuseExistingServer: false,

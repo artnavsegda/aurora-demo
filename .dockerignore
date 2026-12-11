@@ -36,3 +36,5 @@ frontend/README.md
 *.log
 # схемы, которых нет в Donyx-сборке
 schemas/service/vipnetclient.json
+# test fixtures (used only by the test suite)
+fixtures/test
